@@ -1,9 +1,6 @@
 from sqlalchemy import Column, Integer, String, DateTime, Boolean
 from suda_bot.database import Base
 
-from sqlalchemy import Column, Integer, String, DateTime, Boolean
-from suda_bot.database import Base
-
 class User(Base):
     __tablename__ = 'users'
 

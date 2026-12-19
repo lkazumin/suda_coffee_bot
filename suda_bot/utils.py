@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime
+from datetime import datetime, time, timedelta
 
 from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,22 +14,24 @@ def generate_numeric_code() -> str:
 
 async def cleanup_old_codes_for_user(session: AsyncSession, user_id: int):
     """Удаляет старые (неиспользованные) коды для пользователя"""
-    today = datetime.now().date()
+    today_start = datetime.combine(datetime.now().date(), time.min)
     await session.execute(
         delete(DailyCode).where(
             DailyCode.user_id == user_id,
-            DailyCode.date < today
+            DailyCode.date < today_start
         )
     )
 
 async def get_or_create_daily_code(session: AsyncSession, user_id: int) -> DailyCode:
     """Возвращает существующий или создает новый код на сегодня для пользователя"""
-    today = datetime.now().date()
+    today_start = datetime.combine(datetime.now().date(), time.min)
+    tomorrow_start = today_start + timedelta(days=1)
 
     code_entry = await session.execute(
         select(DailyCode).where(
             DailyCode.user_id == user_id,
-            DailyCode.date == today
+            DailyCode.date >= today_start,
+            DailyCode.date < tomorrow_start
         )
     )
     code_entry = code_entry.scalar_one_or_none()
